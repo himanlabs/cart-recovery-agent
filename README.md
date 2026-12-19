@@ -111,10 +111,17 @@ Model behavior varies. Note any scenario that fails sometimes and which prompt o
 
 ## Deploy to Vercel
 
-1. Push to GitHub and import the repo in Vercel.
-2. Add the same environment variables. **Set `DEMO_MODE=false` on a public deployment**, or anyone can burn your free-tier quota. Turn it on only while demoing.
+1. Push to GitHub and import the repo in Vercel (Node.js 22+ is set via `engines.node` in `package.json`).
+2. Add these environment variables in Vercel Project Settings (do **not** set Ollama `localhost` URLs on Vercel):
+   - `NEXT_PUBLIC_SUPABASE_URL` (project URL only, no `/rest/v1/`)
+   - `SUPABASE_SERVICE_ROLE_KEY`
+   - `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`
+   - `LLM_FALLBACK_MODELS` (recommended), `LLM_MIN_INTERVAL_MS`, `LLM_TIMEOUT_MS` (try `10000` so failovers finish cleanly within `maxDuration = 60`)
+   - Optional: `LLM_BACKUP_BASE_URL`, `LLM_BACKUP_API_KEY`, `LLM_BACKUP_MODEL` (cloud provider such as Groq or OpenRouter)
+   - `WEBHOOK_SECRET` (strong random secret)
+   - `DEMO_MODE` — **set `DEMO_MODE=false` on public deployments**, or anyone can burn your quota. Turn it on only while demoing.
 3. The dashboard has no login. Add authentication or keep the link private.
-4. Free-tier rate limits apply on Vercel too. Rehearse the demo once beforehand, and record a screen capture as a backup.
+4. Note: `lastCallByProvider` rate-limit pacing is in-memory per serverless instance, so free-tier RPM limits can still trigger under concurrent traffic; fallback + retry handle transient `429`/`5xx`. Rehearse the demo once beforehand and keep a backup screen recording.
 
 ## What changes for production
 
